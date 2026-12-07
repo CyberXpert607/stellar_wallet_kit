@@ -1,5 +1,6 @@
 library stellar_wallet_kit;
 
+export 'src/adapters/albedo_adapter.dart';
 export 'src/adapters/freighter_adapter.dart';
 export 'src/adapters/stellar_wallet_adapter.dart';
 export 'src/models/stellar_network.dart';
