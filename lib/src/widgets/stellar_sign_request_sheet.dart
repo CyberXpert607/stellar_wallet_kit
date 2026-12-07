@@ -18,7 +18,7 @@ class StellarSignRequestSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final service = FreighterService();
+    final service = FreighterAdapter();
 
     return Padding(
       padding: MediaQuery.of(context).viewInsets,

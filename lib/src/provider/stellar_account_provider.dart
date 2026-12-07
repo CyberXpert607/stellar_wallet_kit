@@ -1,7 +1,8 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:stellar_flutter_sdk/stellar_flutter_sdk.dart';
+import 'package:stellar_wallet_kit/src/models/stellar_network.dart';
 
-enum StellarNetwork { testnet, mainnet, futurenet }
+export 'package:stellar_wallet_kit/src/models/stellar_network.dart';
 
 enum ConnectionStatus { disconnected, connecting, connected }
 

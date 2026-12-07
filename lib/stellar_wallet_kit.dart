@@ -1,5 +1,8 @@
 library stellar_wallet_kit;
 
+export 'src/adapters/freighter_adapter.dart';
+export 'src/adapters/stellar_wallet_adapter.dart';
+export 'src/models/stellar_network.dart';
 export 'src/provider/stellar_account_provider.dart';
 export 'src/services/freighter_service.dart';
 export 'src/widgets/stellar_address_chip.dart';
