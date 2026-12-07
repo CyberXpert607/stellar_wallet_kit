@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
-
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:stellar_wallet_kit/stellar_wallet_kit.dart';
 
-
-/// Bottom sheet that shows transaction details and triggers signing via Freighter.
+/// Bottom sheet that shows transaction details and triggers signing via the
+/// active [StellarWalletAdapter] from [stellarAccountProvider] (or an optional
+/// explicit [adapter]).
 class StellarSignRequestSheet extends StatelessWidget {
   const StellarSignRequestSheet({
     Key? key,
     required this.transactionXdr,
     this.memo,
     this.network = StellarNetwork.testnet,
+    this.adapter,
   }) : super(key: key);
 
   final String transactionXdr;
   final String? memo;
   final StellarNetwork network;
+  final StellarWalletAdapter? adapter;
 
   @override
   Widget build(BuildContext context) {
-    final service = FreighterService();
+    final colorScheme = Theme.of(context).colorScheme;
+    final resolvedAdapter = _resolveAdapter(context);
 
     return Padding(
       padding: MediaQuery.of(context).viewInsets,
@@ -33,20 +37,35 @@ class StellarSignRequestSheet extends StatelessWidget {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () async {
-              final url = service.buildSignUrl(
-                xdr: transactionXdr,
-                network: _networkString(network),
-              );
-              final launched = await service.launchSigning(signUrl: url);
-              if (!launched) {
+              try {
+                final container = _maybeContainer(context);
+                if (adapter == null && container != null) {
+                  await container
+                      .read(stellarAccountProvider.notifier)
+                      .signTransaction(transactionXdr, network: network);
+                } else {
+                  await resolvedAdapter.signTransaction(
+                    transactionXdr,
+                    network,
+                  );
+                }
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              } catch (e) {
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Could not launch Freighter')),
+                  SnackBar(
+                    backgroundColor: colorScheme.errorContainer,
+                    content: Text(
+                      'Could not launch ${resolvedAdapter.displayName}',
+                      style: TextStyle(color: colorScheme.onErrorContainer),
+                    ),
+                  ),
                 );
-              } else {
-                Navigator.of(context).pop();
               }
             },
-            child: const Text('Open Freighter to Sign'),
+            child: Text('Open ${resolvedAdapter.displayName} to Sign'),
           ),
           const SizedBox(height: 8),
           TextButton(
@@ -58,14 +77,22 @@ class StellarSignRequestSheet extends StatelessWidget {
     );
   }
 
-  String _networkString(StellarNetwork net) {
-    switch (net) {
-      case StellarNetwork.mainnet:
-        return 'Public';
-      case StellarNetwork.testnet:
-        return 'Testnet';
-      case StellarNetwork.futurenet:
-        return 'Futurenet';
+  ProviderContainer? _maybeContainer(BuildContext context) {
+    try {
+      return ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      return null;
     }
+  }
+
+  StellarWalletAdapter _resolveAdapter(BuildContext context) {
+    if (adapter != null) return adapter!;
+    final container = _maybeContainer(context);
+    if (container != null) {
+      final state = container.read(stellarAccountProvider);
+      if (state.activeAdapter != null) return state.activeAdapter!;
+      if (state.adapters.isNotEmpty) return state.adapters.first;
+    }
+    return FreighterAdapter();
   }
 }
