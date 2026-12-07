@@ -6,6 +6,8 @@ export 'src/adapters/stellar_wallet_adapter.dart';
 export 'src/models/stellar_network.dart';
 export 'src/provider/stellar_account_provider.dart';
 export 'src/services/freighter_service.dart';
+export 'src/services/transaction_builder.dart';
+export 'src/services/xbull_service.dart';
 export 'src/widgets/stellar_address_chip.dart';
 export 'src/widgets/stellar_balance_display.dart';
 export 'src/widgets/stellar_network_switcher.dart';

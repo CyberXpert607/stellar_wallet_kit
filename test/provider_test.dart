@@ -139,7 +139,7 @@ void main() {
     expect(uri.path, 'tx');
     expect(uri.queryParameters['xdr'], 'AAAA_TEST_XDR');
     expect(uri.queryParameters['network'], 'Public');
-    expect(uri.queryParameters['callback'], 'myapp://callback');
+    expect(uri.queryParameters['callback'], 'url:myapp://callback');
   });
 
   test(
