@@ -151,15 +151,22 @@ class AlbedoAdapter implements StellarWalletAdapter {
   @override
   Future<String?> connect() async {
     final uri = buildPublicKeyUri();
-    await _launchIntentUri(uri);
-
     if (!awaitCallback) {
+      await _launchIntentUri(uri);
       return null;
     }
 
     _pendingConnectCompleter?.complete(null);
     final completer = Completer<String?>();
     _pendingConnectCompleter = completer;
+    try {
+      await _launchIntentUri(uri);
+    } catch (_) {
+      if (identical(_pendingConnectCompleter, completer)) {
+        _pendingConnectCompleter = null;
+      }
+      rethrow;
+    }
     return completer.future;
   }
 
@@ -172,15 +179,22 @@ class AlbedoAdapter implements StellarWalletAdapter {
   @override
   Future<String?> signTransaction(String xdr, StellarNetwork network) async {
     final uri = buildTxUri(xdr: xdr, network: network);
-    await _launchIntentUri(uri);
-
     if (!awaitCallback) {
+      await _launchIntentUri(uri);
       return null;
     }
 
     _pendingTxCompleter?.complete(null);
     final completer = Completer<String?>();
     _pendingTxCompleter = completer;
+    try {
+      await _launchIntentUri(uri);
+    } catch (_) {
+      if (identical(_pendingTxCompleter, completer)) {
+        _pendingTxCompleter = null;
+      }
+      rethrow;
+    }
     return completer.future;
   }
 

@@ -162,12 +162,14 @@ class StellarAccountNotifier extends StateNotifier<StellarAccountState> {
     try {
       final sdk = _sdkForNetwork(state.network);
       final account = await sdk.accounts.account(addr);
+      if (!mounted) return;
       final native = account.balances.firstWhere((b) => b.assetType == 'native');
       state = state.copyWith(
         balance: native.balance,
         connectionStatus: ConnectionStatus.connected,
       );
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(connectionStatus: ConnectionStatus.connected);
     }
   }
